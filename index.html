@@ -192,6 +192,7 @@ html:not(.fx) .notch{bottom:auto;top:calc(100svh - 168px)}
 <style>
 .sp-row{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(290px,27vw,400px);gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px max(4vw,16px) 4px;scroll-padding-inline:max(4vw,16px);scrollbar-width:none}
 .sp-row::-webkit-scrollbar{display:none}
+.sp-row,.rv,.jrow{overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 .sp-card{scroll-snap-align:start;background:var(--paper);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
 .sp-ph{aspect-ratio:4/5;overflow:hidden}
 .sp-ph img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
@@ -285,7 +286,7 @@ html:not(.fx) .notch{bottom:auto;top:calc(100svh - 168px)}
 .jrow img{width:112px;aspect-ratio:1670/2371;object-fit:cover}
 .jhead{display:flex;justify-content:space-between;align-items:baseline;margin-top:44px;gap:20px}
 .jhead h3{font-size:30px}
-@media (max-width:900px){.mn{grid-template-columns:1fr}.plate{position:static}.plate .c{width:min(70vw,300px)}}
+@media (max-width:900px){.mn{grid-template-columns:minmax(0,1fr);gap:0}.mn>div:last-child{display:contents}.mn>div:last-child>*{order:2}.mn>div:last-child>.kick,.mn>div:last-child>h2,.mn>div:last-child>.lead{order:0}.plate{position:static;order:1;margin:4px 0 26px}.plate .c{width:min(62vw,260px)}}
 @media (min-width:901px){.dish .n img{display:none}}
 </style>
 <section class="band menu" id="menu" aria-labelledby="mH"><div class="wv" aria-hidden="true"><svg viewBox="0 0 1440 64" preserveAspectRatio="none"><path fill="var(--paper)" d="M0 64V58H1440V64Z"/></svg></div>
@@ -487,6 +488,7 @@ if (!G) R.classList.replace('fx', 'still');
 const FX = R.classList.contains('fx');
 const mob = () => innerWidth <= 860;
 let lenis = null;
+const onWidth = fn => { let w = innerWidth; addEventListener('resize', () => { if (matchMedia('(pointer: coarse)').matches && innerWidth === w) return; w = innerWidth; fn(); }); };
 const goTo = t => { if (lenis) lenis.scrollTo(t, { duration: 1.4 }); else (typeof t === 'string' ? $(t) : t).scrollIntoView({ behavior: 'smooth' }); };
 
 /* шапка й мобільне меню */
@@ -612,7 +614,7 @@ const FT = (() => {
   return { IW, IH, AX, WY, cam, geom, at, place, layoutTitle, sinkY, stage, set cardBox(f) { cardBox = f; } };
 })();
 FT.layoutTitle(); FT.place(FT.at(0));
-addEventListener('resize', () => { FT.layoutTitle(); FT.place(FT.at(FT.cam.k)); });
+onWidth(() => { FT.layoutTitle(); FT.place(FT.at(FT.cam.k)); });
 
 /* WebGL вода: брижі, відблиски, відображення назви */
 const WATER = (() => {
@@ -710,7 +712,7 @@ void main(){
     for (let i = 0; i < 6; i++) { const t = Math.random() * Math.PI, x = FT.AX + .25 * Math.cos(t), y = .474 + .024 * Math.sin(t); if (isWater(x, y)) { add(x, y, .32); return; } } };
   let W = 0, H = 0, dpr = 1, on = true;
   const size = () => { dpr = Math.min(devicePixelRatio || 1, mob() ? 1.5 : 1.75); W = FT.stage.clientWidth; H = FT.stage.clientHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); gl.viewport(0, 0, cv.width, cv.height); };
-  size(); addEventListener('resize', size);
+  size(); onWidth(size);
   function frame() {
     const g = FT.at(FT.cam.k); FT.place(g);
     tilt.x += (tilt.tx - tilt.x) * .05; tilt.y += (tilt.ty - tilt.y) * .05;
@@ -751,6 +753,7 @@ const WAVES = (() => {
 /* ======= сцени на скролі ======= */
 if (FX) {
   gsap.registerPlugin(ScrollTrigger, Flip);
+  ScrollTrigger.config({ ignoreMobileResize: true });
   if (typeof Lenis !== 'undefined') { lenis = new Lenis({ lerp: .1, smoothWheel: true }); lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0); }
   $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const id = a.getAttribute('href'); if (id.length < 2 || !$(id)) return; e.preventDefault(); if (id === '#about') return goTo(heroTrig ? heroTrig.start + (heroTrig.end - heroTrig.start) * .92 : '#top'); if (id === '#top') return goTo(0); goTo(id); }));
 
@@ -816,7 +819,7 @@ if (FX) {
   $$('.lead, .fhead p').forEach(p => gsap.from(p, { y: 24, opacity: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: p, start: 'top 90%' } }));
 
   /* сцена 3: картки просторів заїжджають одна за одною */
-  gsap.from('.sp-card', { x: () => innerWidth * .25, opacity: 0, duration: 1.3, ease: 'expo.out', stagger: .09, scrollTrigger: { trigger: '#spRow', start: 'top 82%' } });
+  gsap.from('.sp-card', { opacity: 0, duration: 1, ease: 'power2.out', stagger: .08, clearProps: 'opacity', scrollTrigger: { trigger: '#spRow', start: 'top 85%', once: true } });
 
   /* сцена 4: широке фото розгортається на всю ширину */
   gsap.fromTo('#wideFr', { clipPath: 'inset(0% 6% 0% 6% round 26px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none', scrollTrigger: { trigger: '.wide', start: 'top 90%', end: 'center 50%', scrub: true } });
@@ -834,7 +837,7 @@ if (FX) {
   ScrollTrigger.batch('.gal button', { start: 'top 90%', once: true, onEnter: els => { gsap.fromTo(els, { clipPath: 'inset(12% 12% 12% 12% round 40px)', opacity: 0 }, { clipPath: 'inset(0% 0% 0% 0% round 20px)', opacity: 1, duration: 1.3, ease: 'expo.out', stagger: .08 }); } });
 
   /* відгуки й бронювання */
-  ScrollTrigger.batch('.rc', { start: 'top 90%', once: true, onEnter: els => gsap.from(els, { x: 60, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: .08 }) });
+  ScrollTrigger.batch('.rc', { start: 'top 90%', once: true, onEnter: els => gsap.from(els, { opacity: 0, duration: 1, ease: 'power2.out', stagger: .08, clearProps: 'opacity' }) });
   gsap.from('.bk-card', { y: 60, opacity: 0, duration: 1.3, ease: 'expo.out', scrollTrigger: { trigger: '.bk', start: 'top 80%' } });
   gsap.fromTo('.bk-ph', { clipPath: 'inset(30% 20% 0% 20% round 400px 400px 26px 26px)' }, { clipPath: 'inset(0% 0% 0% 0% round 400px 400px 26px 26px)', duration: 1.6, ease: 'expo.inOut', scrollTrigger: { trigger: '.bk', start: 'top 80%' } });
   gsap.fromTo('#bkImg', { yPercent: -5 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: '.bk', start: 'top bottom', end: 'bottom top', scrub: true } });
