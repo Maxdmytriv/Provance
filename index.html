@@ -101,6 +101,8 @@ html.winter{--linen:#ECEEEB;--paper:#F7F8F6;--sage:#C9D2CB}
 body{transition:background-color .8s ease}
 .frame canvas.frost,.frame canvas.snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .frame canvas.snow{opacity:0;transition:opacity 1.4s ease}
+.frame .veil{position:absolute;inset:0;background:#F4F6F5;opacity:0;pointer-events:none}
+html.winter .frame .shade{background:linear-gradient(180deg,rgba(25,32,24,.5),rgba(25,32,24,.14) 34%,rgba(25,32,24,0) 55%,rgba(25,32,24,.35))}
 html.winter .frame canvas.snow{opacity:1}
 html:not(.winter) .frame canvas.frost{display:none}
 html.winter.nogl .frame .bgi{filter:saturate(.55) brightness(1.04)}
@@ -185,6 +187,7 @@ html:not(.fx) .notch{bottom:auto;top:calc(100svh - 168px)}
       <h1 class="ttl" id="ttl"><span class="sr">La Provence — ресторан, сад і готель</span><span aria-hidden="true"><span class="s">L</span>a Provence</span></h1>
       <img class="fgi" id="fgi" src="img/fountain-fg.webp" srcset="img/fountain-fg-s.webp 1000w, img/fountain-fg.webp 1874w" sizes="(max-width:860px) 180vw, 100vw" width="1874" height="3358" alt="">
       <canvas class="snow" id="snow" aria-hidden="true"></canvas>
+      <div class="veil" id="veil" aria-hidden="true"></div>
       <div class="shade" id="shade"></div>
 
     </div>
@@ -224,7 +227,7 @@ html:not(.fx) .notch{bottom:auto;top:calc(100svh - 168px)}
 </style>
 <section class="band" id="spaces" aria-labelledby="spH">
   <div class="wrap rv-head"><div><div class="kick">Простори</div><h2 id="spH">Вісім просторів для свята</h2></div><div class="rv-nav"><button id="spP" aria-label="Попередній простір">←</button><button id="spN" aria-label="Наступний простір">→</button></div></div>
-  <div class="sp-row" id="spRow"><article class="sp-card" data-k="cer"><div class="sp-ph"><img width="1067" height="1600" src="img/b-wed.webp" alt="Молодята на квітковій доріжці перед особняком, позаду фонтан" loading="lazy" style="object-position:50% 45%"></div><div class="sp-b"><h3>Місце для церемонії</h3><ul><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Біля фонтану перед особняком</span></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Виїзна церемонія просто неба</span></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Кілька кроків до зали й готелю</span></li></ul></div></article><article class="sp-card" data-k="orchard"><div class="sp-ph"><img width="1200" height="2132" src="img/sp-orchard.webp" alt="Банкетний стіл на газоні під яблунею" loading="lazy" style="object-position:50% 62%"></div><div class="sp-b"><h3>Сад La Provence</h3><ul><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Банкетні столи просто на газоні</span></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>У тіні старих яблунь</span></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Для літніх свят і днів народження</span></li></ul></div></article><article class="sp-card" data-k="hall"><div class="sp-ph"><img width="1536" height="1024" src="img/sp-hall.webp" alt="Світла банкетна зала з колонами й панорамними вікнами" loading="lazy" style="object-position:40% 50%"></div><div class="sp-b"><h3>Банкетна зала</h3><ul><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>До 260 гостей</span></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Колони й панорамні вікна</span></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Гардероб</span></li></ul></div></article><article class="sp-card" data-k="dance"><div class="sp-ph"><img width="1536" height="1024" src="img/sp-dance.webp" alt="Танцювальна зала зі сценою, люстрою й диванами" loading="lazy" style="object-position:62% 50%"></div><div class="sp-b"><h3>Танцювальна зала</h3><ul><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Сцена для гурту й ведучого</span></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Великий танцпол</span></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Колонки й світло на місці</span></li></ul></div></article><article class="sp-card" data-k="fire"><div class="sp-ph"><img width="941" height="1672" src="img/sp-fire.webp" alt="Камінна зала з цегляними стінами й накритим круглим столом" loading="lazy" style="object-position:55% 50%"></div><div class="sp-b"><h3>Камінна зала</h3><ul><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Справжній камін</span></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Цегляні стіни й теплі лампи</span></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Для невеликого сімейного свята</span></li></ul></div></article><article class="sp-card" data-k="rest"><div class="sp-ph"><img width="941" height="1672" src="img/sp-rest.webp" alt="Зала ресторану з диваном і столиками біля вікон" loading="lazy" style="object-position:50% 60%"></div><div class="sp-b"><h3>Ресторан</h3><ul><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Окрема зала з баром</span></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Щодня з 9:00</span></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Українська та європейська кухня</span></li></ul></div></article><article class="sp-card" data-k="terr"><div class="sp-ph"><img width="1600" height="1066" src="img/sp-terr.webp" alt="Напіввідкрита альтанка серед газонів" loading="lazy" style="object-position:40% 50%"></div><div class="sp-b"><h3>Тераса</h3><ul><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Велика напіввідкрита альтанка</span></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Літні банкети й вечері</span></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Серед газонів і квітів</span></li></ul></div></article><article class="sp-card" data-k="hotel"><div class="sp-ph"><img width="1536" height="1018" src="img/sp-hotel.webp" alt="Мансардний номер готелю" loading="lazy" style="object-position:22% 50%"></div><div class="sp-b"><h3>Готель</h3><ul><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Мансардні номери</span></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Для молодят і гостей</span></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>На тій самій території</span></li></ul></div></article></div>
+  <div class="sp-row" id="spRow"><article class="sp-card" data-k="cer"><div class="sp-ph"><img width="1067" height="1600" src="img/b-wed.webp" alt="Молодята на квітковій доріжці перед особняком, позаду фонтан" loading="lazy" style="object-position:50% 45%"></div><div class="sp-b"><h3>Місце для церемонії</h3><ul><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Біля фонтану перед особняком</span></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Виїзна церемонія просто неба</span></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Кілька кроків до зали й готелю</span></li></ul></div></article><article class="sp-card" data-k="orchard"><div class="sp-ph"><img width="1200" height="2132" src="img/sp-orchard.webp" data-w="img/w-sp-orchard.webp" alt="Банкетний стіл на газоні під яблунею" loading="lazy" style="object-position:50% 62%"></div><div class="sp-b"><h3>Сад La Provence</h3><ul><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span data-w="Зимові фотосесії в засніженому саду">Банкетні столи просто на газоні</span></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>У тіні старих яблунь</span></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Для літніх свят і днів народження</span></li></ul></div></article><article class="sp-card" data-k="hall"><div class="sp-ph"><img width="1536" height="1024" src="img/sp-hall.webp" alt="Світла банкетна зала з колонами й панорамними вікнами" loading="lazy" style="object-position:40% 50%"></div><div class="sp-b"><h3>Банкетна зала</h3><ul><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>До 260 гостей</span></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Колони й панорамні вікна</span></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Гардероб</span></li></ul></div></article><article class="sp-card" data-k="dance"><div class="sp-ph"><img width="1536" height="1024" src="img/sp-dance.webp" alt="Танцювальна зала зі сценою, люстрою й диванами" loading="lazy" style="object-position:62% 50%"></div><div class="sp-b"><h3>Танцювальна зала</h3><ul><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Сцена для гурту й ведучого</span></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Великий танцпол</span></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Колонки й світло на місці</span></li></ul></div></article><article class="sp-card" data-k="fire"><div class="sp-ph"><img width="941" height="1672" src="img/sp-fire.webp" alt="Камінна зала з цегляними стінами й накритим круглим столом" loading="lazy" style="object-position:55% 50%"></div><div class="sp-b"><h3>Камінна зала</h3><ul><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Справжній камін</span></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Цегляні стіни й теплі лампи</span></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Для невеликого сімейного свята</span></li></ul></div></article><article class="sp-card" data-k="rest"><div class="sp-ph"><img width="941" height="1672" src="img/sp-rest.webp" alt="Зала ресторану з диваном і столиками біля вікон" loading="lazy" style="object-position:50% 60%"></div><div class="sp-b"><h3>Ресторан</h3><ul><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Окрема зала з баром</span></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Щодня з 9:00</span></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Українська та європейська кухня</span></li></ul></div></article><article class="sp-card" data-k="terr"><div class="sp-ph"><img width="1600" height="1066" src="img/sp-terr.webp" data-w="img/w-sp-terr.webp" alt="Напіввідкрита альтанка серед газонів" loading="lazy" style="object-position:40% 50%"></div><div class="sp-b"><h3>Тераса</h3><ul><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Велика напіввідкрита альтанка</span></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Літні банкети й вечері</span></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span data-w="Серед засніженого саду">Серед газонів і квітів</span></li></ul></div></article><article class="sp-card" data-k="hotel"><div class="sp-ph"><img width="1536" height="1018" src="img/sp-hotel.webp" alt="Мансардний номер готелю" loading="lazy" style="object-position:22% 50%"></div><div class="sp-b"><h3>Готель</h3><ul><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Мансардні номери</span></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>Для молодят і гостей</span></li><li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14C2 7 6.5 2.5 14 2c-.4 7.4-4.9 12-12 12Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 14 9 7" stroke="currentColor" stroke-width="1.3"/></svg><span>На тій самій території</span></li></ul></div></article></div>
   <div class="sp-prog" aria-hidden="true"><i id="spBar"></i></div>
 </section>
 
@@ -235,7 +238,7 @@ html:not(.fx) .notch{bottom:auto;top:calc(100svh - 168px)}
 .wide .fr::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(25,32,24,.72),rgba(25,32,24,.25) 40%,rgba(25,32,24,0) 62%),linear-gradient(90deg,rgba(25,32,24,.35),rgba(25,32,24,0) 55%)}
 .wide p{position:absolute;left:clamp(24px,8vw,120px);bottom:clamp(28px,5vw,64px);right:24px;z-index:1;color:#fff;font:400 clamp(24px,2.6vw,38px)/1.25 var(--disp);max-width:30ch;margin:0}
 </style>
-<section class="wide" aria-label="Сад навесні"><div class="fr" id="wideFr"><img width="2000" height="1325" id="wideImg" src="img/wide.webp" alt="Магнолії перед особняком навесні" loading="lazy"><p>Навесні перед особняком цвітуть магнолії. Влітку столи ставлять на терасі й в альтанках.</p></div></section>
+<section class="wide" aria-label="Сад навесні"><div class="fr" id="wideFr"><img width="2000" height="1325" id="wideImg" src="img/wide.webp" data-w="img/w-wide.webp" alt="Магнолії перед особняком навесні" loading="lazy"><p data-w="Узимку сад стоїть у снігу й вогнях, а свята переходять до зал і камінної зали.">Навесні перед особняком цвітуть магнолії. Влітку столи ставлять на терасі й в альтанках.</p></div></section>
 
 <style>
 .ev-head{text-align:center;margin-bottom:56px}
@@ -345,7 +348,7 @@ html:not(.fx) .notch{bottom:auto;top:calc(100svh - 168px)}
 <section class="band" id="gallery" aria-labelledby="gH"><div class="wv" aria-hidden="true"><svg viewBox="0 0 1440 64" preserveAspectRatio="none"><path fill="var(--linen)" d="M0 64V58H1440V64Z"/></svg></div>
   <div class="wrap">
     <div class="gal-head"><h2 id="gH">Галерея</h2><p class="lead" style="margin:0">Територія, зали, номери й страви La Provence.</p></div>
-    <div class="gal" id="gal"><button data-full="img/g-8.webp" aria-label="Газон і сад перед особняком"><img width="1200" height="800" src="img/g-8-s.webp" alt="Газон і сад перед особняком" loading="lazy"></button><button data-full="img/g-1.webp" aria-label="Магнолії біля особняка"><img width="503" height="760" src="img/g-1-s.webp" alt="Магнолії біля особняка" loading="lazy"></button><button data-full="img/g-3.webp" aria-label="Стіл молодят у зелені й квітах"><img width="760" height="507" src="img/g-3-s.webp" alt="Стіл молодят у зелені й квітах" loading="lazy"></button><button data-full="img/g-12.webp" aria-label="Бар у ресторані"><img width="599" height="900" src="img/g-12-s.webp" alt="Бар у ресторані" loading="lazy"></button><button data-full="img/g-4.webp" aria-label="Холодні вогні вздовж доріжки ввечері"><img width="760" height="507" src="img/g-4-s.webp" alt="Холодні вогні вздовж доріжки ввечері" loading="lazy"></button><button data-full="img/g-7.webp" aria-label="Номер готелю з вітальнею біля вікна"><img width="600" height="800" src="img/g-7-s.webp" alt="Номер готелю з вітальнею біля вікна" loading="lazy"></button><button data-full="img/g-10.webp" aria-label="Гості під гірляндами в саду"><img width="760" height="507" src="img/g-10-s.webp" alt="Гості під гірляндами в саду" loading="lazy"></button><button data-full="img/g-11.webp" aria-label="Мансардний номер з вікном у даху"><img width="900" height="600" src="img/g-11-s.webp" alt="Мансардний номер з вікном у даху" loading="lazy"></button><button data-full="img/g-5.webp" aria-label="Особняк уночі"><img width="760" height="507" src="img/g-5-s.webp" alt="Особняк уночі" loading="lazy"></button><button data-full="img/g-9.webp" aria-label="Підсвічений фонтан уночі"><img width="760" height="507" src="img/g-9-s.webp" alt="Підсвічений фонтан уночі" loading="lazy"></button></div>
+    <div class="gal" id="gal"><button data-full="img/g-8.webp" data-wfull="img/w-g-8.webp" aria-label="Газон і сад перед особняком"><img width="1200" height="800" src="img/g-8-s.webp" data-w="img/w-g-8-s.webp" alt="Газон і сад перед особняком" loading="lazy"></button><button data-full="img/g-1.webp" data-wfull="img/w-g-1.webp" aria-label="Магнолії біля особняка"><img width="503" height="760" src="img/g-1-s.webp" data-w="img/w-g-1-s.webp" alt="Магнолії біля особняка" loading="lazy"></button><button data-full="img/g-3.webp" aria-label="Стіл молодят у зелені й квітах"><img width="760" height="507" src="img/g-3-s.webp" alt="Стіл молодят у зелені й квітах" loading="lazy"></button><button data-full="img/g-12.webp" aria-label="Бар у ресторані"><img width="599" height="900" src="img/g-12-s.webp" alt="Бар у ресторані" loading="lazy"></button><button data-full="img/g-4.webp" aria-label="Холодні вогні вздовж доріжки ввечері"><img width="760" height="507" src="img/g-4-s.webp" alt="Холодні вогні вздовж доріжки ввечері" loading="lazy"></button><button data-full="img/g-7.webp" aria-label="Номер готелю з вітальнею біля вікна"><img width="600" height="800" src="img/g-7-s.webp" alt="Номер готелю з вітальнею біля вікна" loading="lazy"></button><button data-full="img/g-10.webp" aria-label="Гості під гірляндами в саду"><img width="760" height="507" src="img/g-10-s.webp" alt="Гості під гірляндами в саду" loading="lazy"></button><button data-full="img/g-11.webp" aria-label="Мансардний номер з вікном у даху"><img width="900" height="600" src="img/g-11-s.webp" alt="Мансардний номер з вікном у даху" loading="lazy"></button><button data-full="img/g-5.webp" data-wfull="img/w-g-5.webp" aria-label="Особняк уночі"><img width="760" height="507" src="img/g-5-s.webp" data-w="img/w-g-5-s.webp" alt="Особняк уночі" loading="lazy"></button><button data-full="img/g-9.webp" data-wfull="img/w-g-9.webp" aria-label="Підсвічений фонтан уночі"><img width="760" height="507" src="img/g-9-s.webp" data-w="img/w-g-9-s.webp" alt="Підсвічений фонтан уночі" loading="lazy"></button></div>
   </div>
 </section>
 <div class="lb" id="lb" role="dialog" aria-label="Перегляд фото"><div><img id="lbImg" alt=""><div class="bar"><button class="pill" id="lbP" aria-label="Попереднє фото">Назад</button><button class="pill" id="lbX">Закрити</button><button class="pill" id="lbN" aria-label="Наступне фото">Далі</button></div></div></div>
@@ -461,8 +464,8 @@ html.fx .fin .scene .stage{position:sticky;top:0}
 </style>
 <section class="fin" id="contact" aria-labelledby="cH"><div class="wv" aria-hidden="true"><svg viewBox="0 0 1440 64" preserveAspectRatio="none"><path fill="var(--deep)" d="M0 64V58H1440V64Z"/></svg></div>
   <div class="scene" id="finScene"><div class="stage">
-    <div class="ph" id="finPh"><picture><source media="(max-width:860px)" srcset="img/fin-m.webp"><img width="2200" height="1467" src="img/fin.webp" alt="" loading="lazy"></picture></div>
-    <div class="lg" id="finLg" aria-hidden="true"><picture><source media="(max-width:860px)" srcset="img/fin-m.webp"><img width="2200" height="1467" src="img/fin.webp" alt="" loading="lazy"></picture></div>
+    <div class="ph" id="finPh"><picture><source media="(max-width:860px)" srcset="img/fin-m.webp" data-wset="img/w-fin-m.webp"><img width="2200" height="1467" src="img/fin.webp" data-w="img/w-fin.webp" alt="" loading="lazy"></picture></div>
+    <div class="lg" id="finLg" aria-hidden="true"><picture><source media="(max-width:860px)" srcset="img/fin-m.webp" data-wset="img/w-fin-m.webp"><img width="2200" height="1467" src="img/fin.webp" data-w="img/w-fin.webp" alt="" loading="lazy"></picture></div>
     <div class="word" id="finWord" aria-hidden="true">LA PROVENCE</div>
   </div></div>
   <div class="cbody">
@@ -496,7 +499,7 @@ html.fx .fin .scene .stage{position:sticky;top:0}
 <script>
 {
 /* Налаштування: endpoint — адреса для заявок (наприклад, вебхук n8n або Telegram-бота). Порожньо = демо-режим. */
-const CONFIG = { endpoint: "", winterReady: false, winterHero: false };
+const CONFIG = { endpoint: "", winterReady: true, winterHero: true };
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const R = document.documentElement;
 const G = typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined';
@@ -603,33 +606,52 @@ $('#again').addEventListener('click', () => { form.style.display = ''; done.clas
 
 
 /* ======= фонтан: камера, шари, вода ======= */
+const SEASON0 = (() => {
+  const qp = new URLSearchParams(location.search).get('season'); let saved = null; try { saved = localStorage.getItem('lp-season'); } catch (e) {}
+  const m = +new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Kyiv', month: 'numeric' }).format(new Date());
+  const auto = (m === 12 || m <= 2) ? 'winter' : 'summer';
+  return (qp === 'winter' || qp === 'summer') ? qp : (CONFIG.winterReady ? (saved || auto) : 'summer');
+})();
 const FT = (() => {
-  const IW = 1874, IH = 3358, AX = .506, TY = .14, WY = .502;
+  const CFG = {
+    sum: { IW: 1874, IH: 3358, AX: .506, TY: () => mob() ? .305 : .14, WY: .502, zB: () => mob() ? 1.7 : 1.2, cc: .33, box: [.875, .064] },
+    winP: { IW: 1206, IH: 2160, AX: .504, TY: () => .30, WY: .492, zB: () => 1.7, cc: .3, box: [.9, .06], img: 'img/w-hero.webp', fg: 'img/w-hero-fg.webp', map: 'img/w-hero-map.png' },
+    winL: { IW: 2560, IH: 1440, AX: .498, TY: () => .215, WY: .673, zB: () => 1.5, cc: .45, box: [.52, .075], img: 'img/w-hero169.webp', fg: 'img/w-hero169-fg.webp', map: 'img/w-hero169-map.png' } };
+  let C = CFG.sum, key = 'sum';
   const cam = { k: 0, c: 0, zi: 1, refl: 0 };
   let cardBox = null;
   const bgi = $('#bgi'), fgi = $('#fgi'), ttl = $('#ttl'), stage = $('#frame');
+  const keep = { bs: bgi.getAttribute('srcset'), b: bgi.getAttribute('src'), fs: fgi.getAttribute('srcset'), f: fgi.getAttribute('src') };
   function geom(z, cy) {
     const W = stage.clientWidth, H = stage.clientHeight;
-    const s = Math.max(W / IW, H / IH) * z, dw = IW * s, dh = IH * s;
-    let x = W / 2 - AX * dw, y = H / 2 - cy * dh;
+    const s = Math.max(W / C.IW, H / C.IH) * z, dw = C.IW * s, dh = C.IH * s;
+    let x = W / 2 - C.AX * dw, y = H / 2 - cy * dh;
     x = Math.min(0, Math.max(W - dw, x)); y = Math.min(0, Math.max(H - dh, y));
     return { W, H, s, dw, dh, x, y };
   }
-  const zA = () => 1, zB = () => mob() ? 1.7 : 1.2;
+  const zA = () => 1, zB = () => C.zB();
   const cyA = () => { const g = geom(zA(), 0); return (g.H / 2 - g.y) / g.dh; };
-  const geomC = () => { const b = cardBox(), W = stage.clientWidth, H = stage.clientHeight, s = Math.max(b.width / IW, b.height / IH), dw = IW * s, dh = IH * s;
-    const x = Math.min(b.left, Math.max(b.left + b.width - dw, b.left + b.width / 2 - AX * dw)), y = Math.min(b.top, Math.max(b.top + b.height - dh, b.top + b.height / 2 - .33 * dh));
+  const geomC = () => { const b = cardBox(), W = stage.clientWidth, H = stage.clientHeight, s = Math.max(b.width / C.IW, b.height / C.IH), dw = C.IW * s, dh = C.IH * s;
+    const x = Math.min(b.left, Math.max(b.left + b.width - dw, b.left + b.width / 2 - C.AX * dw)), y = Math.min(b.top, Math.max(b.top + b.height - dh, b.top + b.height / 2 - C.cc * dh));
     return { W, H, s, dw, dh, x, y }; };
-  const at = k => { const g = geom((zA() + (zB() - zA()) * k) * cam.zi, cyA() + (WY - cyA()) * k); if (!cam.c || !cardBox) return g;
-    const c = geomC(), t = cam.c, m = (a, b) => a + (b - a) * t, sc = m(g.s, c.s); return { W: g.W, H: g.H, s: sc, dw: IW * sc, dh: IH * sc, x: m(g.x, c.x), y: m(g.y, c.y) }; };
+  const at = k => { const g = geom((zA() + (zB() - zA()) * k) * cam.zi, cyA() + (C.WY - cyA()) * k); if (!cam.c || !cardBox) return g;
+    const c = geomC(), t = cam.c, m = (a, b) => a + (b - a) * t, sc = m(g.s, c.s); return { W: g.W, H: g.H, s: sc, dw: C.IW * sc, dh: C.IH * sc, x: m(g.x, c.x), y: m(g.y, c.y) }; };
   const fs = () => parseFloat(getComputedStyle(ttl).fontSize);
-  const top0 = () => { const g = geom(zA(), cyA()); return Math.max(mob() ? 96 : 92, g.y + (mob() ? .305 : TY) * g.dh - fs() * .4); };
-  const sinkY = () => { const g = geom(zB(), WY); return (g.y + WY * g.dh - fs() * .46) - top0(); };
+  const top0 = () => { const g = geom(zA(), cyA()); return Math.max(mob() ? 96 : 92, g.y + C.TY() * g.dh - fs() * .4); };
+  const sinkY = () => { const g = geom(zB(), C.WY); return (g.y + C.WY * g.dh - fs() * .46) - top0(); };
   const layoutTitle = () => { ttl.style.top = top0() + 'px'; };
   function place(g) { const t = `translate3d(${g.x}px,${g.y}px,0) scale(${g.s})`; bgi.style.transform = t; fgi.style.transform = t; }
-  return { IW, IH, AX, WY, cam, geom, at, place, layoutTitle, sinkY, stage, set cardBox(f) { cardBox = f; } };
+  function use(k) {
+    if (k === key) return false; key = k; C = CFG[k];
+    [bgi, fgi].forEach(el => { el.style.width = C.IW + 'px'; el.style.height = C.IH + 'px'; });
+    if (k === 'sum') { bgi.setAttribute('srcset', keep.bs); bgi.src = keep.b; fgi.setAttribute('srcset', keep.fs); fgi.src = keep.f; }
+    else { bgi.removeAttribute('srcset'); bgi.src = C.img; fgi.removeAttribute('srcset'); fgi.src = C.fg; }
+    layoutTitle(); place(at(cam.k)); return true;
+  }
+  return { get IW() { return C.IW; }, get IH() { return C.IH; }, get AX() { return C.AX; }, get WY() { return C.WY; }, get C() { return C; }, get key() { return key; },
+    use, pick: w => w && CONFIG.winterHero ? (mob() ? 'winP' : 'winL') : 'sum', cam, geom, at, place, layoutTitle, sinkY, stage, set cardBox(f) { cardBox = f; } };
 })();
-FT.layoutTitle(); FT.place(FT.at(0));
+FT.use(FT.pick(SEASON0 === 'winter')); FT.layoutTitle(); FT.place(FT.at(0));
 onWidth(() => { FT.layoutTitle(); FT.place(FT.at(FT.cam.k)); });
 
 /* WebGL вода: брижі, відблиски, відображення назви */
@@ -646,7 +668,7 @@ uniform vec2 uRes,uTilt;
 uniform vec4 uCam,uBox;
 uniform float uT,uRefl,uWin,uGrade;
 uniform vec4 uRip[8];
-const vec2 IS=vec2(937.,1679.);
+uniform vec2 IS;
 void main(){
   vec2 px=vec2(v.x,1.-v.y)*uRes;
   vec2 uv=(px-uCam.xy)/uCam.zw;
@@ -699,20 +721,20 @@ void main(){
   const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const U = n => gl.getUniformLocation(pr, n);
-  const u = { img: U('uImg'), map: U('uMap'), txt: U('uTxt'), res: U('uRes'), tilt: U('uTilt'), cam: U('uCam'), box: U('uBox'), t: U('uT'), refl: U('uRefl'), win: U('uWin'), grade: U('uGrade'), rip: U('uRip[0]') };
-  const tex = (unit, src) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
+  const u = { img: U('uImg'), map: U('uMap'), txt: U('uTxt'), res: U('uRes'), tilt: U('uTilt'), cam: U('uCam'), box: U('uBox'), t: U('uT'), refl: U('uRefl'), is: U('IS'), win: U('uWin'), grade: U('uGrade'), rip: U('uRip[0]') };
+  const texs = [];
+  const tex = (unit, src) => { if (texs[unit]) gl.deleteTexture(texs[unit]); const t = texs[unit] = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
     [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
     [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR));
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); return t; };
   gl.uniform1i(u.img, 0); gl.uniform1i(u.map, 1); gl.uniform1i(u.txt, 2);
-  gl.uniform4f(u.box, FT.AX, FT.WY + .002, .875, .064);
   let ready = 0, water = null, mw = 0, mh = 0;
   const done = () => { if (++ready === 3) { R.classList.add('gl'); } };
   const im = new Image(); im.decoding = 'async';
   im.onload = () => { tex(0, im); done(); }; im.onerror = () => {};
   const go = () => { im.src = $('#bgi').currentSrc || $('#bgi').src; };
   $('#bgi').complete ? go() : $('#bgi').addEventListener('load', go, { once: true });
-  const mp = new Image(); mp.onload = () => { tex(1, mp); const c = document.createElement('canvas'); mw = c.width = mp.width; mh = c.height = mp.height; const x = c.getContext('2d'); x.drawImage(mp, 0, 0); water = x.getImageData(0, 0, mw, mh).data; done(); }; mp.src = 'img/fountain-map.png';
+  const mp = new Image(); mp.onload = () => { tex(1, mp); const c = document.createElement('canvas'); mw = c.width = mp.width; mh = c.height = mp.height; const x = c.getContext('2d'); x.drawImage(mp, 0, 0); water = x.getImageData(0, 0, mw, mh).data; done(); }; mp.src = FT.key === 'sum' ? 'img/fountain-map.png' : FT.C.map;
   (document.fonts ? document.fonts.load('400 140px Oranienbaum') : Promise.resolve()).catch(() => {}).then(() => {
     const c = document.createElement('canvas'); c.width = 1400; c.height = 220; const x = c.getContext('2d');
     x.translate(0, 220); x.scale(1, -1); x.fillStyle = '#fff'; x.textBaseline = 'alphabetic'; x.font = '400 150px Oranienbaum, Georgia, serif';
@@ -744,10 +766,14 @@ void main(){
     const now = performance.now() / 1000; drip(now);
     for (let i = 0; i < 8; i++) { const r = rs[i]; if (r && now - r.b < 4.5) { rip.set([r.x, r.y, now - r.b, r.a], i * 4); } else rip.set([0, 0, 0, 0], i * 4); }
     gl.uniform2f(u.res, W, H); gl.uniform2f(u.tilt, tilt.x, tilt.y); gl.uniform4f(u.cam, g.x, g.y, g.dw, g.dh);
-    gl.uniform1f(u.t, now % 1000); gl.uniform1f(u.refl, FT.cam.refl); gl.uniform1f(u.win, ws.win); gl.uniform1f(u.grade, ws.grade); gl.uniform4fv(u.rip, rip);
+    gl.uniform1f(u.t, now % 1000); gl.uniform1f(u.refl, FT.cam.refl); gl.uniform1f(u.win, ws.win); gl.uniform1f(u.grade, ws.grade); gl.uniform2f(u.is, FT.IW * .5, FT.IH * .5); gl.uniform4f(u.box, FT.AX, FT.WY + .002, FT.C.box[0], FT.C.box[1]); gl.uniform4fv(u.rip, rip);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
-  return { get vis() { return on; }, frame, add, setWinter(on, grade, anim) { gsap.to(ws, { win: on ? 1 : 0, grade: on && grade ? 1 : 0, duration: anim ? 1.6 : 0, ease: 'power2.inOut' }); }, set on(v) { on = v; }, splash() { if (ws.win > .5) return; add(FT.AX, FT.WY, 1.5); setTimeout(() => add(FT.AX - .12, FT.WY + .004, .7), 260); setTimeout(() => add(FT.AX + .14, FT.WY - .002, .7), 420); } };
+  const sumImg = () => $('#bgi').currentSrc || $('#bgi').src;
+  let sumSrc = null;
+  const setImages = (img, map) => { const a = new Image(); a.onload = () => tex(0, a); a.src = img;
+    const b = new Image(); b.onload = () => { tex(1, b); const c = document.createElement('canvas'); mw = c.width = b.width; mh = c.height = b.height; const x2 = c.getContext('2d'); x2.drawImage(b, 0, 0); water = x2.getImageData(0, 0, mw, mh).data; }; b.src = map; };
+  return { get vis() { return on; }, setHero(k) { if (k === 'sum') setImages(mob() ? 'img/fountain-s.webp' : 'img/fountain.webp', 'img/fountain-map.png'); else setImages(FT.C.img, FT.C.map); }, frame, add, setWinter(on, grade, anim) { gsap.to(ws, { win: on ? 1 : 0, grade: on && grade ? 1 : 0, duration: anim ? 1.6 : 0, ease: 'power2.inOut' }); }, set on(v) { on = v; }, splash() { if (ws.win > .5) return; add(FT.AX, FT.WY, 1.5); setTimeout(() => add(FT.AX - .12, FT.WY + .004, .7), 260); setTimeout(() => add(FT.AX + .14, FT.WY - .002, .7), 420); } };
 })();
 
 
@@ -812,7 +838,7 @@ const FROST = (() => {
     const id = t.createImageData(W, H), nz = (() => { const c = document.createElement('canvas'); c.width = W; c.height = H; const cx = c.getContext('2d'); cx.imageSmoothingEnabled = true; cx.drawImage(sm, 0, 0, W, H); return cx.getImageData(0, 0, W, H).data; })();
     for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W; xx++) {
       const i = (yy * W + xx) * 4, nx = Math.abs(xx / W * 2 - 1), ny = Math.abs(yy / H * 2 - 1);
-      const e = Math.max(nx * 1.02, ny), b = Math.pow(Math.max(0, Math.min(1, (e - .42) / .58)), 1.35);
+      const cr = Math.hypot(nx, ny) / 1.3, e = Math.max(nx, ny), b = Math.max(Math.pow(Math.max(0, Math.min(1, (cr - .5) / .5)), 1.2), Math.pow(Math.max(0, Math.min(1, (e - .86) / .14)), 1.5) * .8);
       const a = b * (.5 + .5 * nz[i] / 255) * (.85 + Math.random() * .15);
       id.data[i] = 238; id.data[i + 1] = 244; id.data[i + 2] = 248; id.data[i + 3] = Math.min(235, a * 255);
     }
@@ -849,7 +875,7 @@ const SEASON = (() => {
   const m = +new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Kyiv', month: 'numeric' }).format(new Date());
   const auto = (m === 12 || m <= 2) ? 'winter' : 'summer';
   const ready = !!CONFIG.winterReady;
-  let cur = (qp === 'winter' || qp === 'summer') ? qp : (ready ? (saved || auto) : 'summer');
+  let cur = SEASON0;
   if (btn && (ready || qp)) btn.hidden = false;
   const ORDER = { winter: { sp: ['fire', 'hall', 'dance', 'rest', 'hotel', 'cer', 'terr', 'orchard'], ev: ['corp', 'wed', 'kids', 'dinner'] },
                   summer: { sp: ['cer', 'orchard', 'hall', 'dance', 'fire', 'rest', 'terr', 'hotel'], ev: ['wed', 'kids', 'corp', 'dinner'] } };
@@ -864,12 +890,15 @@ const SEASON = (() => {
     $$('[data-w]').forEach(el => { if (el.tagName === 'IMG') swapAttr(el, 'src', 'data-w', w); else { if (!el.hasAttribute('data-stext')) el.setAttribute('data-stext', el.textContent); el.textContent = w ? el.getAttribute('data-w') : el.getAttribute('data-stext'); } });
     $$('[data-wset]').forEach(el => swapAttr(el, 'srcset', 'data-wset', w));
     $$('[data-wfull]').forEach(el => swapAttr(el, 'data-full', 'data-wfull', w));
+    const hk = FT.pick(w), swap = () => { if (FT.use(hk)) { if (typeof WATER !== 'undefined' && WATER) WATER.setHero(hk); if (G) ScrollTrigger.refresh(); } };
+    if (anim && G && FT.key !== hk) gsap.timeline().to('#veil', { opacity: 1, duration: .35, ease: 'power2.in', onComplete: swap }).to('#veil', { opacity: 0, duration: .9, ease: 'power2.out' }, '+=.15'); else swap();
     if (typeof WATER !== 'undefined' && WATER) WATER.setWinter(w, !CONFIG.winterHero, anim);
     if (SNOW) SNOW.on = w; if (FROST) { FROST.on = w; if (w && anim) FROST.creep(); }
     if (btn) btn.setAttribute('aria-label', w ? 'Увімкнути літню версію сайту' : 'Увімкнути зимову версію сайту');
     if (G && anim) ScrollTrigger.refresh();
   }
   apply(cur, false);
+  onWidth(() => { const hk = FT.pick(cur === 'winter'); if (FT.use(hk)) { if (typeof WATER !== 'undefined' && WATER) WATER.setHero(hk); if (G) ScrollTrigger.refresh(); } });
   if (btn) btn.addEventListener('click', () => { const n = cur === 'winter' ? 'summer' : 'winter'; try { localStorage.setItem('lp-season', n); } catch (e) {} apply(n, true); });
   return { get cur() { return cur; } };
 })();
@@ -883,7 +912,7 @@ if (FX) {
   $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const id = a.getAttribute('href'); if (id.length < 2 || !$(id)) return; e.preventDefault(); if (id === '#about') return goTo(heroTrig ? heroTrig.start + (heroTrig.end - heroTrig.start) * .92 : '#top'); if (id === '#top') return goTo(0); goTo(id); }));
 
   /* завантаження */
-  const crit = [$('#bgi').currentSrc || 'img/fountain.webp', mob() ? 'img/fountain-fg-s.webp' : 'img/fountain-fg.webp'];
+  const crit = FT.key === 'sum' ? [$('#bgi').currentSrc || 'img/fountain.webp', mob() ? 'img/fountain-fg-s.webp' : 'img/fountain-fg.webp'] : [FT.C.img, FT.C.fg];
   let ok = 0, started = false; const bar = $('#loadBar');
   const step = () => { ok++; bar.style.transform = `scaleX(${ok / crit.length})`; if (ok >= crit.length) setTimeout(intro, 350); };
   crit.forEach(s => { const im = new Image(); im.onload = im.onerror = step; im.src = s; });
