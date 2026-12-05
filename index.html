@@ -901,7 +901,7 @@ const HV = (() => {
   const hasW = typeof WATER !== 'undefined' && WATER; let want = false, armed = false, loaded = false, vis = true;
   if (hasW) WATER.video(v);
   v.addEventListener('playing', () => { if (!want) return; if (hasW) WATER.vidMix(1); v.classList.add('on'); FT.sumFg('img/fountain-fg-top-s.webp 1000w, img/fountain-fg-top.webp 1874w', 'img/fountain-fg-top.webp'); });
-  const play = () => { if (!want || !armed || !vis) return; if (!loaded) { loaded = true; v.preload = 'auto'; v.src = mob() ? 'img/fountain-v-s.mp4' : 'img/fountain-v.mp4'; } const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+  const play = () => { if (!want || !armed || !vis) return; if (!loaded) { loaded = true; v.preload = 'auto'; v.src = mob() ? 'img/fountain-v-s.mp4?v=2' : 'img/fountain-v.mp4?v=2'; } const p = v.play(); if (p && p.catch) p.catch(() => {}); };
   const stop = () => { v.pause(); if (hasW) WATER.vidMix(0, .4); v.classList.remove('on'); };
   new IntersectionObserver(es => es.forEach(e => { vis = e.isIntersecting; if (vis) play(); else v.pause(); })).observe($('#top'));
   document.addEventListener('visibilitychange', () => { if (document.hidden) v.pause(); else play(); });
