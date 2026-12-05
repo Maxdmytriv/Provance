@@ -102,6 +102,14 @@ body{transition:background-color .8s ease}
 .frame canvas.frost,.frame canvas.snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .frame canvas.snow{opacity:0;transition:opacity 1.4s ease}
 .frame .veil{position:absolute;inset:0;background:#F4F6F5;opacity:0;pointer-events:none}
+#sfx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999;opacity:0;view-transition-name:sfx}
+html.vt-season::view-transition-old(root),html.vt-season::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html.vt-season::view-transition-old(root){z-index:1}
+html.vt-season::view-transition-new(root){z-index:2}
+html.vt-season::view-transition-group(sfx){animation:none;z-index:3}
+html.vt-season::view-transition-old(sfx){display:none}
+html.vt-season::view-transition-new(sfx){animation:none}
+.hdr .ssn.spin{transform:rotate(180deg) scale(.9);transition:transform .9s var(--ease)}
 html.winter .frame .shade{background:linear-gradient(180deg,rgba(25,32,24,.5),rgba(25,32,24,.14) 34%,rgba(25,32,24,0) 55%,rgba(25,32,24,.35))}
 html.winter .frame canvas.snow{opacity:1}
 html:not(.winter) .frame canvas.frost{display:none}
@@ -649,7 +657,7 @@ const FT = (() => {
     layoutTitle(); place(at(cam.k)); return true;
   }
   return { get IW() { return C.IW; }, get IH() { return C.IH; }, get AX() { return C.AX; }, get WY() { return C.WY; }, get C() { return C; }, get key() { return key; },
-    use, pick: w => w && CONFIG.winterHero ? (mob() ? 'winP' : 'winL') : 'sum', cam, geom, at, place, layoutTitle, sinkY, stage, set cardBox(f) { cardBox = f; } };
+    use, cfgOf: k => CFG[k], pick: w => w && CONFIG.winterHero ? (mob() ? 'winP' : 'winL') : 'sum', cam, geom, at, place, layoutTitle, sinkY, stage, set cardBox(f) { cardBox = f; } };
 })();
 FT.use(FT.pick(SEASON0 === 'winter')); FT.layoutTitle(); FT.place(FT.at(0));
 onWidth(() => { FT.layoutTitle(); FT.place(FT.at(FT.cam.k)); });
@@ -773,7 +781,11 @@ void main(){
   let sumSrc = null;
   const setImages = (img, map) => { const a = new Image(); a.onload = () => tex(0, a); a.src = img;
     const b = new Image(); b.onload = () => { tex(1, b); const c = document.createElement('canvas'); mw = c.width = b.width; mh = c.height = b.height; const x2 = c.getContext('2d'); x2.drawImage(b, 0, 0); water = x2.getImageData(0, 0, mw, mh).data; }; b.src = map; };
-  return { get vis() { return on; }, setHero(k) { if (k === 'sum') setImages(mob() ? 'img/fountain-s.webp' : 'img/fountain.webp', 'img/fountain-map.png'); else setImages(FT.C.img, FT.C.map); }, frame, add, setWinter(on, grade, anim) { gsap.to(ws, { win: on ? 1 : 0, grade: on && grade ? 1 : 0, duration: anim ? 1.6 : 0, ease: 'power2.inOut' }); }, set on(v) { on = v; }, splash() { if (ws.win > .5) return; add(FT.AX, FT.WY, 1.5); setTimeout(() => add(FT.AX - .12, FT.WY + .004, .7), 260); setTimeout(() => add(FT.AX + .14, FT.WY - .002, .7), 420); } };
+  const load = src => new Promise(res => { const i = new Image(); i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => res(i)); i.onerror = () => res(null); i.src = src; });
+  const heroSrc = k => { const c = FT.cfgOf(k); return k === 'sum' ? [mob() ? 'img/fountain-s.webp' : 'img/fountain.webp', 'img/fountain-map.png', mob() ? 'img/fountain-fg-s.webp' : 'img/fountain-fg.webp'] : [c.img, c.map, c.fg]; };
+  const prep = k => Promise.all(heroSrc(k).map(load)).then(([a, b]) => (a && b ? { a, b } : null));
+  const commit = p => { tex(0, p.a); tex(1, p.b); const c = document.createElement('canvas'); mw = c.width = p.b.width; mh = c.height = p.b.height; const x2 = c.getContext('2d'); x2.drawImage(p.b, 0, 0); water = x2.getImageData(0, 0, mw, mh).data; frame(); };
+  return { get vis() { return on; }, prep, commit, setHero(k) { if (k === 'sum') setImages(mob() ? 'img/fountain-s.webp' : 'img/fountain.webp', 'img/fountain-map.png'); else setImages(FT.C.img, FT.C.map); }, frame, add, setWinter(on, grade, anim) { gsap.killTweensOf(ws); gsap.to(ws, { win: on ? 1 : 0, grade: on && grade ? 1 : 0, duration: anim ? 1.6 : 0, ease: 'power2.inOut' }); }, set on(v) { on = v; }, splash() { if (ws.win > .5) return; add(FT.AX, FT.WY, 1.5); setTimeout(() => add(FT.AX - .12, FT.WY + .004, .7), 260); setTimeout(() => add(FT.AX + .14, FT.WY - .002, .7), 420); } };
 })();
 
 
@@ -881,7 +893,7 @@ const SEASON = (() => {
                   summer: { sp: ['cer', 'orchard', 'hall', 'dance', 'fire', 'rest', 'terr', 'hotel'], ev: ['wed', 'kids', 'corp', 'dinner'] } };
   const reorder = (box, keys) => { if (!box) return; keys.forEach(k => { const el = box.querySelector(`:scope > [data-k="${k}"]`); if (el) box.appendChild(el); }); };
   const swapAttr = (el, a, wa, w) => { const sa = 'data-s' + a; if (!el.hasAttribute(sa)) el.setAttribute(sa, el.getAttribute(a) || ''); el.setAttribute(a, w ? el.getAttribute(wa) : el.getAttribute(sa)); };
-  function apply(s, anim) {
+  function apply(s, anim, pre) {
     cur = s; const w = s === 'winter';
     R.classList.toggle('winter', w);
     const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = w ? '#ECEEEB' : '#EFEDE6';
@@ -890,16 +902,89 @@ const SEASON = (() => {
     $$('[data-w]').forEach(el => { if (el.tagName === 'IMG') swapAttr(el, 'src', 'data-w', w); else { if (!el.hasAttribute('data-stext')) el.setAttribute('data-stext', el.textContent); el.textContent = w ? el.getAttribute('data-w') : el.getAttribute('data-stext'); } });
     $$('[data-wset]').forEach(el => swapAttr(el, 'srcset', 'data-wset', w));
     $$('[data-wfull]').forEach(el => swapAttr(el, 'data-full', 'data-wfull', w));
-    const hk = FT.pick(w), swap = () => { if (FT.use(hk)) { if (typeof WATER !== 'undefined' && WATER) WATER.setHero(hk); if (G) ScrollTrigger.refresh(); } };
-    if (anim && G && FT.key !== hk) gsap.timeline().to('#veil', { opacity: 1, duration: .35, ease: 'power2.in', onComplete: swap }).to('#veil', { opacity: 0, duration: .9, ease: 'power2.out' }, '+=.15'); else swap();
-    if (typeof WATER !== 'undefined' && WATER) WATER.setWinter(w, !CONFIG.winterHero, anim);
+    const hk = FT.pick(w), swap = () => { if (FT.use(hk)) { if (typeof WATER !== 'undefined' && WATER) { if (pre) WATER.commit(pre); else WATER.setHero(hk); } if (G) ScrollTrigger.refresh(); } };
+    if (pre !== undefined) swap(); else if (anim && G && FT.key !== hk) gsap.timeline().to('#veil', { opacity: 1, duration: .35, ease: 'power2.in', onComplete: swap }).to('#veil', { opacity: 0, duration: .9, ease: 'power2.out' }, '+=.15'); else swap();
+    if (typeof WATER !== 'undefined' && WATER) WATER.setWinter(w, !CONFIG.winterHero, anim && pre === undefined);
     if (SNOW) SNOW.on = w; if (FROST) { FROST.on = w; if (w && anim) FROST.creep(); }
     if (btn) btn.setAttribute('aria-label', w ? 'Увімкнути літню версію сайту' : 'Увімкнути зимову версію сайту');
     if (G && anim) ScrollTrigger.refresh();
   }
   apply(cur, false);
   onWidth(() => { const hk = FT.pick(cur === 'winter'); if (FT.use(hk)) { if (typeof WATER !== 'undefined' && WATER) WATER.setHero(hk); if (G) ScrollTrigger.refresh(); } });
-  if (btn) btn.addEventListener('click', () => { const n = cur === 'winter' ? 'summer' : 'winter'; try { localStorage.setItem('lp-season', n); } catch (e) {} apply(n, true); });
+  /* перехід: хвиля нової пори року розходиться від кнопки */
+  const SFX = (() => {
+    const cv = document.createElement('canvas'); cv.id = 'sfx'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv);
+    const x = cv.getContext('2d'); let W = 0, H = 0, st = null;
+    const size = () => { const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = Math.round(W * d); cv.height = Math.round(H * d); x.setTransform(d, 0, 0, d, 0, 0); };
+    const flake = (px, py, sz, rot, a) => { x.save(); x.translate(px, py); x.rotate(rot); x.globalAlpha = a; x.strokeStyle = '#fff'; x.lineWidth = Math.max(.8, sz * .12); x.lineCap = 'round'; x.beginPath();
+      for (let k = 0; k < 6; k++) { x.rotate(Math.PI / 3); x.moveTo(0, 0); x.lineTo(0, -sz); x.moveTo(0, -sz * .55); x.lineTo(sz * .22, -sz * .75); x.moveTo(0, -sz * .55); x.lineTo(-sz * .22, -sz * .75); } x.stroke(); x.restore(); };
+    function start(season, ox, oy, Rm) {
+      size(); const w = season === 'winter';
+      st = { w, ox, oy, Rm, t0: performance.now(),
+        cr: Array.from({ length: mob() ? 90 : 160 }, () => ({ a: Math.random() * 6.283, off: -40 + Math.random() * 50, s: 3 + Math.random() * (w ? 10 : 4), rot: Math.random() * 6.3, sp: (Math.random() - .5) * 3 })),
+        bu: Array.from({ length: mob() ? 46 : 80 }, () => { const a = Math.random() * 6.283, v = 140 + Math.random() * 520; return { vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, s: 2 + Math.random() * (w ? 7 : 3.5), rot: Math.random() * 6, sp: (Math.random() - .5) * 6 }; }) };
+      cv.style.opacity = 1;
+    }
+    function draw(r, p) {
+      if (!st) return; const { w, ox, oy } = st, t = (performance.now() - st.t0) / 1000;
+      x.clearRect(0, 0, W, H);
+      if (r > 1) {
+        const g = x.createRadialGradient(ox, oy, Math.max(0, r - (w ? 110 : 140)), ox, oy, r + 14);
+        if (w) { g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.7, 'rgba(214,232,244,.35)'); g.addColorStop(.94, 'rgba(255,255,255,.95)'); g.addColorStop(1, 'rgba(255,255,255,0)'); }
+        else { g.addColorStop(0, 'rgba(255,214,150,0)'); g.addColorStop(.7, 'rgba(255,204,130,.32)'); g.addColorStop(.94, 'rgba(255,246,222,.95)'); g.addColorStop(1, 'rgba(255,240,210,0)'); }
+        x.globalAlpha = Math.min(1, (1 - p) * 3); x.fillStyle = g; x.beginPath(); x.arc(ox, oy, r + 14, 0, 6.283); x.fill(); x.globalAlpha = 1;
+        const fade = Math.min(1, (1 - p) * 2.5);
+        for (const c of st.cr) { const rr = r + c.off, px = ox + Math.cos(c.a) * rr, py = oy + Math.sin(c.a) * rr; if (px < -20 || py < -20 || px > W + 20 || py > H + 20) continue;
+          if (w) flake(px, py, c.s, c.rot + t * c.sp, .9 * fade);
+          else { x.globalAlpha = .85 * fade; const gg = x.createRadialGradient(px, py, 0, px, py, c.s * 2.4); gg.addColorStop(0, 'rgba(255,250,235,1)'); gg.addColorStop(1, 'rgba(255,214,150,0)'); x.fillStyle = gg; x.beginPath(); x.arc(px, py, c.s * 2.4, 0, 6.283); x.fill(); x.globalAlpha = 1; } }
+      }
+      const bt = Math.min(1, t / 1.1);
+      for (const b of st.bu) { const ease = 1 - Math.pow(1 - bt, 3), px = ox + b.vx * ease * .9, py = oy + b.vy * ease * .9 + (w ? 60 : -20) * bt * bt, a = (1 - bt) * .95; if (a <= 0) continue;
+        if (w) flake(px, py, b.s, b.rot + t * b.sp, a); else { x.globalAlpha = a; x.fillStyle = 'rgba(255,240,205,1)'; x.beginPath(); x.arc(px, py, b.s, 0, 6.283); x.fill(); x.globalAlpha = 1; } }
+      if (!w && t < .6) { x.save(); x.globalAlpha = (1 - t / .6) * .5; x.strokeStyle = 'rgba(255,226,170,1)'; x.lineWidth = 1.4; x.translate(ox, oy); for (let k = 0; k < 16; k++) { x.rotate(Math.PI / 8); x.beginPath(); x.moveTo(0, 18); x.lineTo(0, 18 + 120 * (t / .6)); x.stroke(); } x.restore(); }
+    }
+    function end() { gsap.to(cv, { opacity: 0, duration: .35, onComplete: () => { x.clearRect(0, 0, W, H); st = null; } }); }
+    function cover(season, ox, oy, Rm, mid) {
+      start(season, ox, oy, Rm); const o = { r: 0 }, col = season === 'winter' ? '#F3F6F7' : '#F6EFE2';
+      const paint = (r, p, fill) => { draw(r, p); if (fill) { x.globalCompositeOperation = 'destination-over'; x.fillStyle = col; x.globalAlpha = fill; x.beginPath(); x.arc(ox, oy, r, 0, 6.283); x.fill(); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; } };
+      gsap.timeline({ onComplete: end })
+        .to(o, { r: Rm, duration: .75, ease: 'power3.in', onUpdate: () => paint(o.r, 0, 1) })
+        .add(() => mid())
+        .to(o, { r: Rm * 1.15, duration: .8, ease: 'power2.out', onUpdate() { paint(o.r, this.progress(), 1 - this.progress()); } });
+    }
+    return { start, draw, end, cover };
+  })();
+  let busy = false;
+  const preImgs = n => { const w = n === 'winter', list = [];
+    $$('[data-w]').forEach(el => { if (el.tagName === 'IMG') { const r = el.getBoundingClientRect(); if (r.bottom > -200 && r.top < innerHeight + 200) list.push(w ? el.getAttribute('data-w') : (el.getAttribute('data-ssrc') || el.getAttribute('src'))); } });
+    return Promise.all(list.map(src => new Promise(res => { const i = new Image(); i.onload = i.onerror = () => res(); i.src = src; }))); };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  async function go(n) {
+    if (busy) return; busy = true;
+    try {
+      const r = btn.getBoundingClientRect(), ox = r.left + r.width / 2, oy = r.top + r.height / 2, Rm = Math.hypot(Math.max(ox, innerWidth - ox), Math.max(oy, innerHeight - oy)) + 30;
+      const hk = FT.pick(n === 'winter'), hasW = typeof WATER !== 'undefined' && WATER;
+      btn.classList.add('spin');
+      const [pre] = await Promise.all([hasW && FT.key !== hk ? Promise.race([WATER.prep(hk), wait(2500).then(() => null)]) : Promise.resolve(null), Promise.race([preImgs(n), wait(1500)])]);
+      const P = hasW ? (pre || undefined) : null;
+      if (!G || matchMedia('(prefers-reduced-motion: reduce)').matches) { apply(n, false, P); return; }
+      if (document.startViewTransition) {
+        R.classList.add('vt-season');
+        const t = document.startViewTransition(() => apply(n, true, P));
+        await t.ready;
+        SFX.start(n, ox, oy, Rm);
+        const a = R.animate({ clipPath: [`circle(0px at ${ox}px ${oy}px)`, `circle(${Rm}px at ${ox}px ${oy}px)`] }, { duration: 1500, easing: 'cubic-bezier(.66,0,.24,1)', fill: 'both', pseudoElement: '::view-transition-new(root)' });
+        await new Promise(res => { const loop = () => { const ct = a.effect.getComputedTiming(), p = ct.progress == null ? 1 : ct.progress; SFX.draw(p * Rm, p); if (a.playState === 'finished' || p >= 1) res(); else requestAnimationFrame(loop); }; requestAnimationFrame(loop); });
+        await t.finished.catch(() => {});
+        SFX.end();
+      } else {
+        await new Promise(res => SFX.cover(n, ox, oy, Rm, () => { apply(n, true, P); setTimeout(res, 800); }));
+      }
+    } catch (e) { console.warn(e); if (cur !== n) apply(n, false); }
+    finally { R.classList.remove('vt-season'); btn.classList.remove('spin'); busy = false; }
+  }
+  if (btn) btn.addEventListener('click', () => { const n = cur === 'winter' ? 'summer' : 'winter'; try { localStorage.setItem('lp-season', n); } catch (e) {} go(n); });
+  if (btn && !btn.hidden) addEventListener('load', () => setTimeout(() => { if (typeof WATER !== 'undefined' && WATER) WATER.prep(FT.pick(cur !== 'winter')); }, 3500));
   return { get cur() { return cur; } };
 })();
 if (typeof WATER === 'undefined' || !WATER) R.classList.add('nogl');
