@@ -143,6 +143,9 @@ html.fx .hero .stage{position:sticky;top:0}
 .frame{position:absolute;inset:0;clip-path:inset(16px 16px 16px 16px round 26px);background:#cfc8b8;will-change:clip-path}
 .frame .bgi,.frame .fgi{position:absolute;left:0;top:0;max-width:none;display:block;transform-origin:0 0;will-change:transform}
 .frame .fgi{pointer-events:none}
+.frame .bgv{position:absolute;left:0;top:0;width:1874px;height:3358px;max-width:none;transform-origin:0 0;object-fit:fill;opacity:0;pointer-events:none;transition:opacity 1s ease}
+html.nogl:not(.winter) .frame .bgv.on{opacity:1}
+html.winter .frame .bgv{display:none}
 .frame .bgi,.frame .fgi{width:1874px;height:3358px}
 .frame canvas.gl{position:absolute;inset:0;width:100%;height:100%;display:block}
 html.gl .frame .bgi{visibility:hidden}
@@ -190,6 +193,7 @@ html:not(.fx) .notch{bottom:auto;top:calc(100svh - 168px)}
   <div class="stage" id="stage">
     <div class="frame" id="frame">
       <img class="bgi" id="bgi" src="img/fountain.webp" srcset="img/fountain-s.webp 1000w, img/fountain.webp 1874w" sizes="(max-width:860px) 180vw, 100vw" width="1874" height="3358" alt="Фонтан у саду La Provence перед особняком" fetchpriority="high">
+      <video class="bgv" id="bgv" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"></video>
       <canvas class="gl" id="gl" aria-hidden="true"></canvas>
       <canvas class="frost" id="frost" aria-hidden="true"></canvas>
       <h1 class="ttl" id="ttl"><span class="sr">La Provence — ресторан, сад і готель</span><span aria-hidden="true"><span class="s">L</span>a Provence</span></h1>
@@ -628,7 +632,7 @@ const FT = (() => {
   let C = CFG.sum, key = 'sum';
   const cam = { k: 0, c: 0, zi: 1, refl: 0 };
   let cardBox = null;
-  const bgi = $('#bgi'), fgi = $('#fgi'), ttl = $('#ttl'), stage = $('#frame');
+  const bgi = $('#bgi'), fgi = $('#fgi'), bgv = $('#bgv'), ttl = $('#ttl'), stage = $('#frame');
   const keep = { bs: bgi.getAttribute('srcset'), b: bgi.getAttribute('src'), fs: fgi.getAttribute('srcset'), f: fgi.getAttribute('src') };
   function geom(z, cy) {
     const W = stage.clientWidth, H = stage.clientHeight;
@@ -648,7 +652,7 @@ const FT = (() => {
   const top0 = () => { const g = geom(zA(), cyA()); return Math.max(mob() ? 96 : 92, g.y + C.TY() * g.dh - fs() * .4); };
   const sinkY = () => { const g = geom(zB(), C.WY); return (g.y + C.WY * g.dh - fs() * .46) - top0(); };
   const layoutTitle = () => { ttl.style.top = top0() + 'px'; };
-  function place(g) { const t = `translate3d(${g.x}px,${g.y}px,0) scale(${g.s})`; bgi.style.transform = t; fgi.style.transform = t; }
+  function place(g) { const t = `translate3d(${g.x}px,${g.y}px,0) scale(${g.s})`; bgi.style.transform = t; fgi.style.transform = t; if (bgv && key === 'sum') bgv.style.transform = t; }
   function use(k) {
     if (k === key) return false; key = k; C = CFG[k];
     [bgi, fgi].forEach(el => { el.style.width = C.IW + 'px'; el.style.height = C.IH + 'px'; });
@@ -657,6 +661,7 @@ const FT = (() => {
     layoutTitle(); place(at(cam.k)); return true;
   }
   return { get IW() { return C.IW; }, get IH() { return C.IH; }, get AX() { return C.AX; }, get WY() { return C.WY; }, get C() { return C; }, get key() { return key; },
+    sumFg(ss, src) { keep.fs = ss; keep.f = src; if (key === 'sum') { fgi.setAttribute('srcset', ss); fgi.src = src; } },
     use, cfgOf: k => CFG[k], pick: w => w && CONFIG.winterHero ? (mob() ? 'winP' : 'winL') : 'sum', cam, geom, at, place, layoutTitle, sinkY, stage, set cardBox(f) { cardBox = f; } };
 })();
 FT.use(FT.pick(SEASON0 === 'winter')); FT.layoutTitle(); FT.place(FT.at(0));
@@ -671,7 +676,8 @@ const WATER = (() => {
   const VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
   const FS = `precision highp float;
 varying vec2 v;
-uniform sampler2D uImg,uMap,uTxt;
+uniform sampler2D uImg,uMap,uTxt,uVid;
+uniform float uMixV;
 uniform vec2 uRes,uTilt;
 uniform vec4 uCam,uBox;
 uniform float uT,uRefl,uWin,uGrade;
@@ -700,13 +706,14 @@ void main(){
         ring+=g;
       }
     }
-    off*=w*(1.-uWin);
+    off*=w*(1.-uWin)*(1.-.6*uMixV);
     float sh=sin(ip.x*.06+t*1.4+a*1.6)*sin(ip.y*.5-t*1.1+ip.x*.02);
     float sm=smoothstep(.35,.95,sin(ip.x*.013+ip.y*.04+t*.35)*.5+.5);
     add+=vec3(1.,.96,.86)*(pow(max(sh,0.),10.)*.3*sm+max(ring,0.)*.07)*w*(1.-uWin);
   }
   vec2 su=uv+off;
   vec3 c=texture2D(uImg,su).rgb;
+  if(uMixV>.001)c=mix(c,texture2D(uVid,su).rgb,uMixV);
   if(uGrade>.001){float l=dot(c,vec3(.299,.587,.114));vec3 cool=vec3(l)*vec3(.95,.99,1.05)+(c-vec3(l))*.35;c=mix(c,cool*1.04+.03,uGrade*.6);}
   if(w>.004&&uWin>.001){vec2 ip=uv*IS;float n=fract(sin(dot(floor(ip*vec2(.8,2.6)),vec2(12.9898,78.233)))*43758.5453);
     float st=smoothstep(.55,1.,sin(ip.x*.03+ip.y*.5+n*2.)*.5+.5);
@@ -729,13 +736,13 @@ void main(){
   const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const U = n => gl.getUniformLocation(pr, n);
-  const u = { img: U('uImg'), map: U('uMap'), txt: U('uTxt'), res: U('uRes'), tilt: U('uTilt'), cam: U('uCam'), box: U('uBox'), t: U('uT'), refl: U('uRefl'), is: U('IS'), win: U('uWin'), grade: U('uGrade'), rip: U('uRip[0]') };
+  const u = { img: U('uImg'), map: U('uMap'), txt: U('uTxt'), res: U('uRes'), tilt: U('uTilt'), cam: U('uCam'), box: U('uBox'), t: U('uT'), refl: U('uRefl'), is: U('IS'), vid: U('uVid'), mixv: U('uMixV'), win: U('uWin'), grade: U('uGrade'), rip: U('uRip[0]') };
   const texs = [];
   const tex = (unit, src) => { if (texs[unit]) gl.deleteTexture(texs[unit]); const t = texs[unit] = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
     [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
     [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR));
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); return t; };
-  gl.uniform1i(u.img, 0); gl.uniform1i(u.map, 1); gl.uniform1i(u.txt, 2);
+  gl.uniform1i(u.img, 0); gl.uniform1i(u.map, 1); gl.uniform1i(u.txt, 2); gl.uniform1i(u.vid, 3);
   let ready = 0, water = null, mw = 0, mh = 0;
   const done = () => { if (++ready === 3) { R.classList.add('gl'); } };
   const im = new Image(); im.decoding = 'async';
@@ -775,8 +782,12 @@ void main(){
     for (let i = 0; i < 8; i++) { const r = rs[i]; if (r && now - r.b < 4.5) { rip.set([r.x, r.y, now - r.b, r.a], i * 4); } else rip.set([0, 0, 0, 0], i * 4); }
     gl.uniform2f(u.res, W, H); gl.uniform2f(u.tilt, tilt.x, tilt.y); gl.uniform4f(u.cam, g.x, g.y, g.dw, g.dh);
     gl.uniform1f(u.t, now % 1000); gl.uniform1f(u.refl, FT.cam.refl); gl.uniform1f(u.win, ws.win); gl.uniform1f(u.grade, ws.grade); gl.uniform2f(u.is, FT.IW * .5, FT.IH * .5); gl.uniform4f(u.box, FT.AX, FT.WY + .002, FT.C.box[0], FT.C.box[1]); gl.uniform4fv(u.rip, rip);
+    if (vs.el && vs.mix > 0 && vs.el.readyState >= 2 && (vs.fresh || !vs.rvfc)) { gl.activeTexture(gl.TEXTURE3); if (!vs.tex) { vs.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, vs.tex); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)); [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR)); } else gl.bindTexture(gl.TEXTURE_2D, vs.tex); try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, vs.el); vs.up = true; } catch (e) {} vs.fresh = false; }
+    gl.uniform1f(u.mixv, vs.up ? vs.mix : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
+  const vs = { el: null, mix: 0, fresh: false, rvfc: false, tex: null, up: false };
+  const watchV = el => { vs.el = el; if (el.requestVideoFrameCallback) { vs.rvfc = true; const cb = () => { vs.fresh = true; el.requestVideoFrameCallback(cb); }; el.requestVideoFrameCallback(cb); } };
   const sumImg = () => $('#bgi').currentSrc || $('#bgi').src;
   let sumSrc = null;
   const setImages = (img, map) => { const a = new Image(); a.onload = () => tex(0, a); a.src = img;
@@ -785,7 +796,7 @@ void main(){
   const heroSrc = k => { const c = FT.cfgOf(k); return k === 'sum' ? [mob() ? 'img/fountain-s.webp' : 'img/fountain.webp', 'img/fountain-map.png', mob() ? 'img/fountain-fg-s.webp' : 'img/fountain-fg.webp'] : [c.img, c.map, c.fg]; };
   const prep = k => Promise.all(heroSrc(k).map(load)).then(([a, b]) => (a && b ? { a, b } : null));
   const commit = p => { tex(0, p.a); tex(1, p.b); const c = document.createElement('canvas'); mw = c.width = p.b.width; mh = c.height = p.b.height; const x2 = c.getContext('2d'); x2.drawImage(p.b, 0, 0); water = x2.getImageData(0, 0, mw, mh).data; frame(); };
-  return { get vis() { return on; }, prep, commit, setHero(k) { if (k === 'sum') setImages(mob() ? 'img/fountain-s.webp' : 'img/fountain.webp', 'img/fountain-map.png'); else setImages(FT.C.img, FT.C.map); }, frame, add, setWinter(on, grade, anim) { gsap.killTweensOf(ws); gsap.to(ws, { win: on ? 1 : 0, grade: on && grade ? 1 : 0, duration: anim ? 1.6 : 0, ease: 'power2.inOut' }); }, set on(v) { on = v; }, splash() { if (ws.win > .5) return; add(FT.AX, FT.WY, 1.5); setTimeout(() => add(FT.AX - .12, FT.WY + .004, .7), 260); setTimeout(() => add(FT.AX + .14, FT.WY - .002, .7), 420); } };
+  return { get vis() { return on; }, video(el) { watchV(el); }, vidMix(v, d) { gsap.to(vs, { mix: v, duration: d == null ? 1.2 : d, ease: 'power2.inOut' }); }, prep, commit, setHero(k) { if (k === 'sum') setImages(mob() ? 'img/fountain-s.webp' : 'img/fountain.webp', 'img/fountain-map.png'); else setImages(FT.C.img, FT.C.map); }, frame, add, setWinter(on, grade, anim) { gsap.killTweensOf(ws); gsap.to(ws, { win: on ? 1 : 0, grade: on && grade ? 1 : 0, duration: anim ? 1.6 : 0, ease: 'power2.inOut' }); }, set on(v) { on = v; }, splash() { if (ws.win > .5) return; add(FT.AX, FT.WY, 1.5); setTimeout(() => add(FT.AX - .12, FT.WY + .004, .7), 260); setTimeout(() => add(FT.AX + .14, FT.WY - .002, .7), 420); } };
 })();
 
 
@@ -881,6 +892,23 @@ const FROST = (() => {
     creep() { const m = mask.getContext('2d'); m.globalCompositeOperation = 'source-over'; m.fillStyle = '#000'; m.fillRect(0, 0, W, H); decay = .022; live = 120; draw(); setTimeout(() => { decay = .006; }, 2200); } };
 })();
 
+
+/* живе відео фонтану влітку */
+const HV = (() => {
+  const v = $('#bgv'); if (!v || !FX) return null;
+  const nc = navigator.connection;
+  if ((nc && (nc.saveData || /(^|-)2g|3g/.test(nc.effectiveType || ''))) || matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+  const hasW = typeof WATER !== 'undefined' && WATER; let want = false, armed = false, loaded = false, vis = true;
+  if (hasW) WATER.video(v);
+  v.addEventListener('playing', () => { if (!want) return; if (hasW) WATER.vidMix(1); v.classList.add('on'); FT.sumFg('img/fountain-fg-top-s.webp 1000w, img/fountain-fg-top.webp 1874w', 'img/fountain-fg-top.webp'); });
+  const play = () => { if (!want || !armed || !vis) return; if (!loaded) { loaded = true; v.preload = 'auto'; v.src = mob() ? 'img/fountain-v-s.mp4' : 'img/fountain-v.mp4'; } const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+  const stop = () => { v.pause(); if (hasW) WATER.vidMix(0, .4); v.classList.remove('on'); };
+  new IntersectionObserver(es => es.forEach(e => { vis = e.isIntersecting; if (vis) play(); else v.pause(); })).observe($('#top'));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) v.pause(); else play(); });
+  addEventListener('load', () => setTimeout(() => { armed = true; play(); }, 900));
+  return { season(w) { want = !w; if (w) stop(); else play(); } };
+})();
+
 const SEASON = (() => {
   const btn = $('#ssn'), qp = new URLSearchParams(location.search).get('season');
   let saved = null; try { saved = localStorage.getItem('lp-season'); } catch (e) {}
@@ -905,6 +933,7 @@ const SEASON = (() => {
     const hk = FT.pick(w), swap = () => { if (FT.use(hk)) { if (typeof WATER !== 'undefined' && WATER) { if (pre) WATER.commit(pre); else WATER.setHero(hk); } if (G) ScrollTrigger.refresh(); } };
     if (pre !== undefined) swap(); else if (anim && G && FT.key !== hk) gsap.timeline().to('#veil', { opacity: 1, duration: .35, ease: 'power2.in', onComplete: swap }).to('#veil', { opacity: 0, duration: .9, ease: 'power2.out' }, '+=.15'); else swap();
     if (typeof WATER !== 'undefined' && WATER) WATER.setWinter(w, !CONFIG.winterHero, anim && pre === undefined);
+    if (HV) HV.season(w);
     if (SNOW) SNOW.on = w; if (FROST) { FROST.on = w; if (w && anim) FROST.creep(); }
     if (btn) btn.setAttribute('aria-label', w ? 'Увімкнути літню версію сайту' : 'Увімкнути зимову версію сайту');
     if (G && anim) ScrollTrigger.refresh();
