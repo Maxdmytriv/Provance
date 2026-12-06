@@ -409,6 +409,8 @@ textarea.fi{padding:14px 16px;min-height:96px;resize:vertical}
 .step button{width:52px;height:52px;border-radius:14px;border:1px solid rgba(248,247,242,.35);background:transparent;color:var(--paper);font-size:20px;cursor:pointer;flex:none}
 .step .fi{text-align:center}
 .err{color:#ffd9cf;font-size:14px;min-height:1.4em;margin:8px 0 0}
+.err a{color:inherit;text-decoration:underline}
+.bk-card .btn[disabled]{opacity:.7;cursor:progress}
 .bk-card .btn{background:var(--paper);color:var(--deep);width:100%;margin-top:6px}
 .bk-card .btn.line{background:transparent;color:var(--paper);border:1px solid rgba(248,247,242,.6);width:auto}
 .bk-card .btn.line:hover{background:rgba(248,247,242,.12)}
@@ -417,6 +419,8 @@ textarea.fi{padding:14px 16px;min-height:96px;resize:vertical}
 .done dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 22px;margin:20px 0}
 .done dt{color:#e6e9df}.done dd{margin:0}
 .demo{font-size:13px;color:#e6e9df}
+.tga{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 18px}
+.tgn{margin-top:4px}
 #fG{-moz-appearance:textfield;appearance:textfield}#fG::-webkit-inner-spin-button,#fG::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 @media (max-width:900px){.bk{grid-template-columns:1fr}.bk-ph{min-height:380px;border-radius:300px 300px var(--r) var(--r)}}
 @media (max-width:560px){.fg{grid-template-columns:1fr}}
@@ -426,8 +430,9 @@ textarea.fi{padding:14px 16px;min-height:96px;resize:vertical}
     <div class="bk-ph"><img width="1067" height="1600" id="bkImg" src="img/bk.webp" alt="Молодята йдуть білою доріжкою саду ввечері" loading="lazy"></div>
     <div class="bk-card">
       <form id="form" novalidate>
+        <input type="text" name="company" id="fCo" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
         <h2 id="bH">Перевірити дату</h2>
-        <p class="sub">Залиште заявку — адміністратор перевірить, чи вільна зала, і зателефонує, щоб запросити на огляд.</p>
+        <p class="sub">Заповніть заявку й надішліть її адміністратору в Telegram — він перевірить, чи вільна зала на вашу дату, і відповість.</p>
         <div class="chips" role="radiogroup" aria-label="Свято">
           <input type="radio" name="ev" id="c1" value="Весілля" checked><label for="c1">Весілля</label>
           <input type="radio" name="ev" id="c2" value="Хрестини або день народження"><label for="c2">Хрестини, день народження</label>
@@ -440,14 +445,16 @@ textarea.fi{padding:14px 16px;min-height:96px;resize:vertical}
           <div><label class="fl" for="fN">Ім'я</label><input class="fi" id="fN" autocomplete="name" placeholder="Як до вас звертатися"></div>
           <div><label class="fl" for="fP">Телефон</label><input class="fi" id="fP" type="tel" inputmode="tel" autocomplete="tel" placeholder="+380"></div>
           <div class="full"><label class="fl" for="fC">Побажання</label><textarea class="fi" id="fC" placeholder="Наприклад: церемонія в саду, частина гостей залишиться на ніч"></textarea></div>
-          <div class="full"><p class="err" id="err" role="alert"></p><button class="btn" type="submit">Надіслати заявку</button></div>
+          <div class="full"><p class="err" id="err" role="alert"></p><button class="btn" type="submit">Надіслати в Telegram</button></div>
         </div>
       </form>
       <div class="done" id="done" aria-live="polite">
         <h2 id="dH">Заявку підготовлено</h2>
         <dl id="sum"></dl>
-        <p>Терміново: <a href="tel:+380661016508">066 101 65 08</a></p>
-        <p class="demo" id="demo">Демо-версія: форма ще не підключена до адміністратора, тому заявка нікуди не надіслана.</p>
+        <p class="tgn" id="tgn">Ми відкрили чат з адміністратором у Telegram і скопіювали текст заявки. Вставте його в повідомлення й надішліть.</p>
+        <div class="tga"><a class="btn" id="tgOpen" href="https://t.me/+380661016508" target="_blank" rel="noopener">Відкрити Telegram</a><button class="btn line" id="tgCopy" type="button">Скопіювати текст</button></div>
+        <p>Немає Telegram? Зателефонуйте: <a href="tel:+380661016508">066 101 65 08</a></p>
+        <p class="demo" id="demo" hidden></p>
         <button class="btn line" id="again" type="button">Заповнити ще раз</button>
       </div>
     </div>
@@ -486,6 +493,7 @@ html.fx .fin .scene .stage{position:sticky;top:0}
     <dl>
       <dt>Адреса</dt><dd>с. Підгір'я, вул. Сагайдачного, 1, Івано-Франківська обл.</dd>
       <dt>Телефони</dt><dd><a href="tel:+380661016508">066 101 65 08</a>, <a href="tel:+380686319920">068 631 99 20</a></dd>
+      <dt>Telegram</dt><dd><a href="https://t.me/+380661016508" target="_blank" rel="noopener">Написати адміністратору</a></dd>
       <dt>Години</dt><dd>пн–пт 09:00–21:30, сб–нд 09:00–22:00</dd>
       <dt>Пошта</dt><dd><a href="mailto:provans-if@ukr.net">provans-if@ukr.net</a></dd>
       <dt>Соцмережі</dt><dd><a href="https://www.instagram.com/restaurantlaprovence">Instagram</a>, <a href="https://www.facebook.com/rprovans">Facebook</a></dd>
@@ -510,8 +518,8 @@ html.fx .fin .scene .stage{position:sticky;top:0}
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
 <script>
 {
-/* Налаштування: endpoint — адреса для заявок (наприклад, вебхук n8n або Telegram-бота). Порожньо = демо-режим. */
-const CONFIG = { endpoint: "", winterReady: true, winterHero: true };
+/* Налаштування: endpoint — адреса для заявок (функція api/lead на Vercel надсилає їх у Telegram). У копії-артефакті функції немає, тож там демо-режим. */
+const CONFIG = { endpoint: "", tg: "https://t.me/+380661016508", winterReady: true, winterHero: true };
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const R = document.documentElement;
 const G = typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined';
@@ -604,16 +612,32 @@ form.addEventListener('submit', async e => {
   if (phone.replace(/\D/g, '').length < 10) { $('#err').textContent = 'Перевірте номер телефону: потрібно щонайменше 10 цифр.'; $('#fP').focus(); return; }
   $('#err').textContent = '';
   const dv = $('#fDate').value;
-  const data = { event: $('input[name=ev]:checked').value, date: dv, guests: +fG.value, name, phone, wishes: $('#fC').value.trim() };
+  const data = { event: $('input[name=ev]:checked').value, date: dv, guests: +fG.value, name, phone, wishes: $('#fC').value.trim(), company: $('#fCo').value };
   let sent = false;
-  if (CONFIG.endpoint) { try { sent = (await fetch(CONFIG.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })).ok; } catch (err) { sent = false; } }
-  const dt = dv ? (([y, m, d]) => new Date(y, m - 1, d).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' }))(dv.split('-').map(Number)) : 'ще не обрана';
+  if (CONFIG.endpoint) {
+    const btn = $('button[type=submit]', form), lbl = btn.textContent; if (btn.disabled) return; btn.disabled = true; btn.textContent = 'Надсилаємо…';
+    try { sent = (await fetch(CONFIG.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })).ok; } catch (err) { sent = false; }
+    btn.disabled = false; btn.textContent = lbl;
+    if (!sent) { $('#err').innerHTML = 'Не вдалося надіслати заявку. Спробуйте ще раз або зателефонуйте: <a href="tel:+380661016508">066 101 65 08</a>'; return; }
+  }
+  const DT = dv ? (([y, m, d]) => new Date(y, m - 1, d).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' }))(dv.split('-').map(Number)) : 'ще не обрана';
+  const dt = DT;
   const rows = [['Свято', data.event], ['Дата', dt], ['Гостей', String(data.guests)], ['Контакт', `${name}, ${phone}`]]; if (data.wishes) rows.push(['Побажання', data.wishes]);
+  tgText = ['Добрий день! Заявка з сайту La Provence:', ...rows.map(([a, b]) => `${a}: ${b}`)].join('\n');
+  copyTg(); window.open(CONFIG.tg, '_blank', 'noopener');
   const sum = $('#sum'); sum.innerHTML = ''; rows.forEach(([a, b]) => { const t = document.createElement('dt'); t.textContent = a; const v = document.createElement('dd'); v.textContent = b; sum.append(t, v); });
-  $('#dH').textContent = sent ? 'Заявку надіслано' : 'Заявку підготовлено'; $('#demo').hidden = sent;
+  $('#dH').textContent = 'Залишилось надіслати повідомлення';
   done.style.minHeight = form.offsetHeight + 'px'; form.style.display = 'none'; done.classList.add('on');
   const y = done.getBoundingClientRect().top + scrollY - (mob() ? 96 : 120); if (lenis) lenis.scrollTo(y, { duration: .9 }); else scrollTo({ top: y, behavior: 'smooth' });
 });
+let tgText = '';
+function copyTg() {
+  const ok = () => { $('#tgCopy').textContent = 'Текст скопійовано'; setTimeout(() => { $('#tgCopy').textContent = 'Скопіювати текст'; }, 2500); };
+  const old = () => { const t = document.createElement('textarea'); t.value = tgText; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.append(t); t.select(); try { document.execCommand('copy'); ok(); } catch (e) {} t.remove(); };
+  try { if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(tgText).then(ok, old); else old(); } catch (e) { old(); }
+}
+$('#tgCopy').addEventListener('click', copyTg);
+$('#tgOpen').addEventListener('click', copyTg);
 $('#again').addEventListener('click', () => { form.style.display = ''; done.classList.remove('on'); done.style.minHeight = ''; });
 
 
