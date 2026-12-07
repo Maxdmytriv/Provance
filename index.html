@@ -654,6 +654,7 @@ const FT = (() => {
   const CFG = {
     sum: { IW: 1874, IH: 3358, AX: .506, TY: () => mob() ? .305 : .14, WY: .502, zB: () => mob() ? 1.7 : 1.2, cc: .33, box: [.875, .064] },
     winP: { IW: 1206, IH: 2160, AX: .504, TY: () => .30, WY: .492, zB: () => 1.7, cc: .3, box: [.9, .06], img: 'img/w-hero.webp', fg: 'img/w-hero-fg.webp', map: 'img/w-hero-map.png' },
+    sumL: { IW: 2560, IH: 1440, AX: .498, TY: () => .215, WY: .672, zB: () => 1.5, cc: .45, box: [.52, .075], img: 'img/fountain169.webp', fg: 'img/fountain169-fg.webp', map: 'img/fountain169-map.png' },
     winL: { IW: 2560, IH: 1440, AX: .498, TY: () => .215, WY: .673, zB: () => 1.5, cc: .45, box: [.52, .075], img: 'img/w-hero169.webp', fg: 'img/w-hero169-fg.webp', map: 'img/w-hero169-map.png' } };
   let C = CFG.sum, key = 'sum';
   const cam = { k: 0, c: 0, zi: 1, refl: 0 };
@@ -687,7 +688,7 @@ const FT = (() => {
     layoutTitle(); place(at(cam.k)); return true;
   }
   return { get IW() { return C.IW; }, get IH() { return C.IH; }, get AX() { return C.AX; }, get WY() { return C.WY; }, get C() { return C; }, get key() { return key; },
-    use, cfgOf: k => CFG[k], pick: w => w && CONFIG.winterHero ? (mob() ? 'winP' : 'winL') : 'sum', cam, geom, at, place, layoutTitle, sinkY, stage, set cardBox(f) { cardBox = f; } };
+    use, cfgOf: k => CFG[k], pick: w => w && CONFIG.winterHero ? (mob() ? 'winP' : 'winL') : (mob() ? 'sum' : 'sumL'), cam, geom, at, place, layoutTitle, sinkY, stage, set cardBox(f) { cardBox = f; } };
 })();
 FT.use(FT.pick(SEASON0 === 'winter')); FT.layoutTitle(); FT.place(FT.at(0));
 onWidth(() => { FT.layoutTitle(); FT.place(FT.at(FT.cam.k)); });
